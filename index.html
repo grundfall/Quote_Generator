@@ -1,15 +1,1922 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Quote Generator</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TradeFlow Quote Suite PRO</title>
+  <!-- Tailwind CSS Play CDN (Corrected) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons Core CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- html2pdf.js CDN for professional PDF outputs -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <style>
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+  </style>
 </head>
+<body class="min-h-screen bg-slate-50 text-slate-900 font-sans flex flex-col relative overflow-x-hidden">
 
-<body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+  <!-- HEADER BAR -->
+  <header class="bg-slate-900 text-white border-b border-slate-800 px-6 py-4 flex flex-col md:flex-row items-center justify-between shadow-md z-10">
+    <div class="flex items-center gap-3">
+      <div class="bg-amber-500 text-slate-900 p-2 rounded-lg font-black tracking-widest flex items-center justify-center">
+        <i data-lucide="sliders" class="w-6 h-6 animate-pulse"></i>
+      </div>
+      <div>
+        <h1 class="text-xl font-black tracking-tight flex items-center gap-2">
+          TRADEFLOW <span class="bg-amber-500 text-slate-900 text-[10px] font-extrabold px-1.5 py-0.5 rounded uppercase">Quote Suite PRO</span>
+        </h1>
+        <p class="text-xs text-slate-400">Enterprise Quote Generator & Automated Sizing Calculators</p>
+      </div>
+    </div>
+    
+    <!-- Cloud Status and Company Info Block -->
+    <div class="flex flex-col sm:flex-row items-center gap-3 mt-3 md:mt-0">
+      <!-- Live Sync Badge -->
+      <div id="sync-status-badge" class="bg-slate-800 px-3 py-1.5 rounded-lg text-xs flex items-center gap-2 border border-slate-700">
+        <span id="sync-status-dot" class="w-2.5 h-2.5 rounded-full bg-slate-500"></span>
+        <span class="text-slate-300 font-medium">Sync Status: </span>
+        <strong id="sync-status-text" class="text-white font-semibold">Offline Sandbox</strong>
+      </div>
+
+      <div class="bg-slate-800 px-3 py-1.5 rounded-lg text-xs flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+        <span class="text-slate-300 font-medium">Business: </span>
+        <strong id="header-company-name" class="text-white font-semibold">Elite Trade Services Ltd</strong>
+      </div>
+    </div>
+  </header>
+
+  <!-- CORE FRAMEWORK CONTAINER -->
+  <div class="flex-1 flex flex-col lg:flex-row">
+    
+    <!-- SIDE NAV PANEL -->
+    <aside class="w-full lg:w-64 bg-slate-900 text-slate-300 border-r border-slate-800 flex flex-row lg:flex-col justify-start lg:justify-between p-4 gap-2 overflow-x-auto lg:overflow-x-visible shrink-0">
+      <div class="flex lg:flex-col gap-1 w-full">
+        <div class="hidden lg:block text-[11px] font-extrabold uppercase text-slate-500 tracking-wider px-3 mb-2">Main Controls</div>
+        
+        <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-btn flex items-center gap-3 w-full text-left px-3 py-2.5 rounded-lg text-sm transition-all font-semibold bg-amber-500 text-slate-900 shadow">
+          <i data-lucide="file-check" class="w-[18px] h-[18px]"></i><span>Dashboard Stats</span>
+        </button>
+        <button onclick="switchTab('builder')" id="nav-builder" class="nav-btn flex items-center gap-3 w-full text-left px-3 py-2.5 rounded-lg text-sm transition-all font-semibold hover:bg-slate-800 text-slate-300">
+          <i data-lucide="calculator" class="w-[18px] h-[18px]"></i><span>Quote Workspace</span>
+        </button>
+        <button onclick="handleCreateEmptyQuote()" class="flex items-center gap-3 w-full text-left px-3 py-2.5 rounded-lg text-sm transition-all font-bold text-emerald-400 hover:bg-slate-800 hover:text-emerald-300">
+          <i data-lucide="plus-circle" class="w-[18px] h-[18px]"></i><span>Create Empty Quote</span>
+        </button>
+
+        <div class="hidden lg:block h-px bg-slate-800 my-3"></div>
+        <div class="hidden lg:block text-[11px] font-extrabold uppercase text-slate-500 tracking-wider px-3 mb-2">Data Registries</div>
+
+        <button onclick="switchTab('clients')" id="nav-clients" class="nav-btn flex items-center gap-3 w-full text-left px-3 py-2.5 rounded-lg text-sm transition-all font-semibold hover:bg-slate-800 text-slate-300">
+          <i data-lucide="users" class="w-[18px] h-[18px]"></i><span>Clients Ledger</span>
+        </button>
+        <button onclick="switchTab('catalog')" id="nav-catalog" class="nav-btn flex items-center gap-3 w-full text-left px-3 py-2.5 rounded-lg text-sm transition-all font-semibold hover:bg-slate-800 text-slate-300">
+          <i data-lucide="book-open" class="w-[18px] h-[18px]"></i><span>Price-Book Catalog</span>
+        </button>
+        <button onclick="switchTab('settings')" id="nav-settings" class="nav-btn flex items-center gap-3 w-full text-left px-3 py-2.5 rounded-lg text-sm transition-all font-semibold hover:bg-slate-800 text-slate-300">
+          <i data-lucide="settings" class="w-[18px] h-[18px]"></i><span>Company Details</span>
+        </button>
+      </div>
+
+      <div class="hidden lg:flex items-center gap-3 bg-slate-950 p-3 rounded-lg border border-slate-800 mt-auto">
+        <div class="w-9 h-9 rounded-full bg-slate-800 flex items-center justify-center text-xs font-bold text-amber-500 ring-2 ring-amber-500/30">AM</div>
+        <div>
+          <p id="footer-owner-name" class="text-xs font-bold text-white">Alex Mercer</p>
+          <p id="footer-company-name" class="text-[10px] text-slate-400">Elite Trade Services Ltd</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN WORK AREA -->
+    <main class="flex-1 p-4 lg:p-6 overflow-y-auto pb-24">
+
+      <!-- DASHBOARD TAB -->
+      <div id="tab-dashboard" class="tab-content active space-y-6 max-w-7xl mx-auto">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-2xl font-black text-slate-800 tracking-tight">Enterprise Overview</h2>
+            <p class="text-sm text-slate-500">Live indicators, pipeline performance, and saved estimates</p>
+          </div>
+          <button onclick="handleCreateEmptyQuote()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold px-4 py-2 rounded-lg flex items-center gap-2 text-sm shadow-md transition-all self-start">
+            <i data-lucide="plus" class="w-[18px] h-[18px]"></i> Create New Empty Quote
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+          <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+            <div class="flex justify-between items-center text-slate-500">
+              <span class="text-xs font-bold uppercase tracking-wider">Total Generated</span>
+              <i data-lucide="sliders" class="text-amber-500 w-5 h-5"></i>
+            </div>
+            <h3 id="stat-total-val" class="text-3xl font-black mt-2 text-slate-800">£0</h3>
+            <p id="stat-total-count" class="text-xs text-slate-400 mt-1">0 Total quotes recorded</p>
+          </div>
+          <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+            <div class="flex justify-between items-center text-slate-500">
+              <span class="text-xs font-bold uppercase tracking-wider">Approved Revenue</span>
+              <i data-lucide="check-circle-2" class="text-emerald-500 w-5 h-5"></i>
+            </div>
+            <h3 id="stat-approved-val" class="text-3xl font-black mt-2 text-emerald-600">£0</h3>
+            <p class="text-xs text-slate-400 mt-1">Ready for contract execution</p>
+          </div>
+          <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+            <div class="flex justify-between items-center text-slate-500">
+              <span class="text-xs font-bold uppercase tracking-wider">Pending Quotes</span>
+              <i data-lucide="activity" class="text-blue-500 w-5 h-5"></i>
+            </div>
+            <h3 id="stat-pending-val" class="text-3xl font-black mt-2 text-blue-600">£0</h3>
+            <p id="stat-pending-count" class="text-xs text-slate-400 mt-1">0 Pending customer signoff</p>
+          </div>
+          <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+            <div class="flex justify-between items-center text-slate-500">
+              <span class="text-xs font-bold uppercase tracking-wider">Clients Database</span>
+              <i data-lucide="users" class="text-indigo-500 w-5 h-5"></i>
+            </div>
+            <h3 id="stat-clients-count" class="text-3xl font-black mt-2 text-indigo-600">0 Registered</h3>
+            <p class="text-xs text-slate-400 mt-1">Managed trade clients list</p>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm">
+          <div class="p-5 border-b border-slate-200 flex justify-between items-center">
+            <h3 class="font-extrabold text-lg text-slate-800">Active Estimates Log</h3>
+            <span class="bg-slate-100 text-slate-600 text-xs px-2.5 py-1 rounded-full font-bold">Live Data</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm border-collapse">
+              <thead>
+                <tr class="bg-slate-50 text-slate-500 uppercase text-xs font-extrabold tracking-wider border-b border-slate-200">
+                  <th class="px-6 py-3.5">ID</th>
+                  <th class="px-6 py-3.5">Client Profile</th>
+                  <th class="px-6 py-3.5">Scope Description</th>
+                  <th class="px-6 py-3.5">Assigned Trade</th>
+                  <th class="px-6 py-3.5">Generated Date</th>
+                  <th class="px-6 py-3.5">Total Quote Value</th>
+                  <th class="px-6 py-3.5">Status</th>
+                </tr>
+              </thead>
+              <tbody id="quotes-log-tbody" class="divide-y divide-slate-100">
+                <!-- Log Rows Dynamic insertion -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- QUOTE WORKSPACE BUILDER TAB -->
+      <div id="tab-builder" class="tab-content space-y-6 max-w-7xl mx-auto">
+        <div class="bg-slate-900 text-white rounded-2xl p-6 shadow-md border border-slate-800 grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div>
+            <label class="block text-[11px] uppercase tracking-wider font-extrabold text-slate-400 mb-2">Configure General Parameters</label>
+            <div class="flex gap-2">
+              <button onclick="handleClearQuote()" class="bg-slate-800 hover:bg-rose-950 text-rose-300 font-extrabold px-4 py-2 rounded-lg text-xs transition-all border border-slate-700 flex-1 flex items-center justify-center gap-1.5">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Clear Current List
+              </button>
+              <button onclick="handleSaveDraftQuote()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-black px-4 py-2 rounded-lg text-xs transition-all flex-1 flex items-center justify-center gap-1.5">
+                <i data-lucide="check" class="w-3.5 h-3.5"></i> Save as Draft
+              </button>
+            </div>
+          </div>
+          <div>
+            <label class="block text-[11px] uppercase tracking-wider font-extrabold text-slate-400 mb-1.5">Target Sector Industry</label>
+            <select id="builder-industry" onchange="onIndustryChange(this.value)" class="w-full bg-slate-800 border border-slate-700 text-white font-bold px-3 py-2 rounded-lg text-sm focus:outline-none focus:border-amber-500">
+              <option value="electrician">⚡ Electrician</option>
+              <option value="plumber">💧 Plumber</option>
+              <option value="builder">🏗️ Builder</option>
+              <option value="landscaper">🌳 Landscaper</option>
+              <option value="heating_domestic">🔥 Heating (Domestic)</option>
+              <option value="heating_commercial">🏭 Heating (Commercial)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] uppercase tracking-wider font-extrabold text-slate-400 mb-1.5">Estimate Title / Scope</label>
+            <input type="text" id="builder-quote-title" value="Installation Works" oninput="updatePDFPreview()" class="w-full bg-slate-800 border border-slate-700 text-white font-bold px-3 py-2 rounded-lg text-sm focus:outline-none focus:border-amber-500">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="bg-white rounded-xl p-5 border border-slate-200 flex items-center gap-4 justify-between">
+            <div class="flex-1">
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Client Profile</label>
+              <select id="builder-client-select" onchange="updatePDFPreview()" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 font-bold text-sm">
+                <option value="">-- No clients registered yet --</option>
+              </select>
+            </div>
+            <button onclick="switchTab('clients')" class="mt-6 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold px-3 py-2 rounded-lg text-xs flex items-center gap-1">
+              <i data-lucide="user-plus" class="w-3.5 h-3.5"></i> Add Client
+            </button>
+          </div>
+          <div class="bg-white rounded-xl p-5 border border-slate-200">
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Standard VAT Rate %</label>
+            <div class="flex gap-2">
+              <button onclick="setVatRate(0)" id="vat-0" class="vat-btn flex-1 bg-slate-50 border border-slate-200 hover:bg-slate-100 font-bold py-2 px-3 rounded-lg text-sm transition-all">Zero (0%)</button>
+              <button onclick="setVatRate(5)" id="vat-5" class="vat-btn flex-1 bg-slate-50 border border-slate-200 hover:bg-slate-100 font-bold py-2 px-3 rounded-lg text-sm transition-all">Reduced (5%)</button>
+              <button onclick="setVatRate(20)" id="vat-20" class="vat-btn flex-1 bg-amber-500 border-amber-600 text-slate-950 font-bold py-2 px-3 rounded-lg text-sm transition-all shadow-sm">Standard (20%)</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- COLLAPSIBLE SIZING CALCULATORS -->
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="p-4 bg-slate-50 border-b border-slate-200 flex justify-between items-center">
+            <div class="flex items-center gap-2.5">
+              <i data-lucide="calculator" class="text-amber-500 w-4 h-4"></i>
+              <span class="font-extrabold text-sm text-slate-800 uppercase tracking-wider">Materials Specs & Sizing Tool</span>
+            </div>
+            <button onclick="toggleSizer()" id="btn-toggle-sizer" class="text-xs bg-slate-200 hover:bg-slate-300 text-slate-700 px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition-colors font-bold">
+              <i data-lucide="eye-off" class="w-3.5 h-3.5"></i> Collapse Sizer
+            </button>
+          </div>
+          <div id="sizer-container" class="p-5 space-y-6">
+            
+            <!-- Electrician Sizer -->
+            <div id="sizer-electrician" class="sizer-block bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-4">
+              <h4 class="text-sm font-bold text-slate-800">⚡ Cable Run & Voltage Drop Calculator (BS 7671 standards)</h4>
+              <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1">DESIGN AMPS</label>
+                  <input type="number" id="elec-amps" value="32" oninput="runElecCalc()" class="w-full bg-white border border-slate-300 rounded-lg p-2 font-bold text-sm">
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1">RUN LENGTH (M)</label>
+                  <input type="number" id="elec-length" value="25" oninput="runElecCalc()" class="w-full bg-white border border-slate-300 rounded-lg p-2 font-bold text-sm">
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1">CABLE SIZE (CSA)</label>
+                  <select id="elec-csa" onchange="runElecCalc()" class="w-full bg-white border border-slate-300 rounded-lg p-2 font-bold text-sm">
+                    <option value="1.5">1.5 mm²</option>
+                    <option value="2.5">2.5 mm²</option>
+                    <option value="4.0" selected>4.0 mm²</option>
+                    <option value="6.0">6.0 mm²</option>
+                    <option value="10.0">10.0 mm²</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1">REGULATION LIMIT</label>
+                  <select id="elec-limit" onchange="runElecCalc()" class="w-full bg-white border border-slate-300 rounded-lg p-2 font-bold text-sm">
+                    <option value="3.0">Lighting Circuits (3%)</option>
+                    <option value="5.0" selected>Power Circuits (5%)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-white p-3 rounded-lg border border-slate-200">
+                <div class="text-xs space-y-1">
+                  <div>Voltage Drop: <strong id="elec-vd-out" class="text-sm font-black">1.76 V</strong> (Max allowed: <span id="elec-max-out">11.50 V</span>)</div>
+                  <div class="text-[10px] text-slate-400">Calculated mV/A/m value used: <span id="elec-mv-out">11</span></div>
+                </div>
+                <div class="flex items-center gap-3">
+                  <span id="elec-pass-badge" class="px-2.5 py-1 rounded text-xs font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800">Regs Check: Pass ✓</span>
+                  <button onclick="injectElecItems()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs py-2 px-3 rounded-lg flex items-center gap-1 shadow-sm"><i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> Apply to Quote</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Plumber Sizer -->
+            <div id="sizer-plumber" class="sizer-block hidden bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-4">
+              <h4 class="text-sm font-bold text-slate-800">💧 Space BTU Heat Output Sizer</h4>
+              <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1">ROOM LENGTH (M)</label>
+                  <input type="number" id="plumb-len" value="5" oninput="runPlumbCalc()" class="w-full bg-white border border-slate-300 rounded-lg p-2 font-bold text-sm">
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1">ROOM WIDTH (M)</label>
+                  <input type="number" id="plumb-wid" value="4" oninput="runPlumbCalc()" class="w-full bg-white border border-slate-300 rounded-lg p-2 font-bold text-sm">
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1">ROOM HEIGHT (M)</label>
+                  <input type="number" id="plumb-hei" value="2.5" oninput="runPlumbCalc()" class="w-full bg-white border border-slate-300 rounded-lg p-2 font-bold text-sm">
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1">INSULATION INDEX</label>
+                  <select id="plumb-ins" onchange="runPlumbCalc()" class="w-full bg-white border border-slate-300 rounded-lg p-2 font-bold text-sm">
+                    <option value="good">Modern Insulation (30x)</option>
+                    <option value="medium" selected>Average Cavity Insulation (40x)</option>
+                    <option value="poor">Uninsulated Victorian Wall (50x)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-white p-3 rounded-lg border border-slate-200">
+                <div class="text-xs space-y-1">
+                  <div>Heating Demand: <strong id="plumb-watts-out" class="text-sm font-black text-amber-500">2000 Watts</strong> (<span id="plumb-btu-out">6824</span> BTU Equivalent)</div>
+                  <div class="text-[10px] text-slate-400">Sizing handles general air changes for selected coefficients.</div>
+                </div>
+                <button onclick="injectPlumbItems()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs py-2 px-3 rounded-lg flex items-center gap-1 shadow-sm"><i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> Size and Inject Radiator</button>
+              </div>
+            </div>
+
+            <!-- Builder Sizer -->
+            <div id="sizer-builder" class="sizer-block hidden bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-4">
+              <h4 class="text-sm font-bold text-slate-800">🏗️ Brickwork and Mortar Mass Estimator</h4>
+              <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1">WALL LENGTH (M)</label>
+                  <input type="number" id="build-len" value="10" oninput="runBuilderCalc()" class="w-full bg-white border border-slate-300 rounded-lg p-2 font-bold text-sm">
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1">WALL HEIGHT (M)</label>
+                  <input type="number" id="build-hei" value="2.4" oninput="runBuilderCalc()" class="w-full bg-white border border-slate-300 rounded-lg p-2 font-bold text-sm">
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1">SKIN CONFIG</label>
+                  <select id="build-skin" onchange="runBuilderCalc()" class="w-full bg-white border border-slate-300 rounded-lg p-2 font-bold text-sm">
+                    <option value="single">Single Skin (4.5" width)</option>
+                    <option value="double" selected>Double Skin Cavity (9" width)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1">WASTE BUFFER (%)</label>
+                  <input type="number" id="build-waste" value="10" oninput="runBuilderCalc()" class="w-full bg-white border border-slate-300 rounded-lg p-2 font-bold text-sm">
+                </div>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-3 bg-white p-3 rounded-lg border border-slate-200 text-xs">
+                <div>
+                  <span class="text-slate-400 block">Estimated Brick Count:</span>
+                  <strong id="build-bricks-out" class="text-sm font-black text-amber-500">3168 Bricks</strong> (includes waste)
+                </div>
+                <div>
+                  <span class="text-slate-400 block">Cement & Sand Required:</span>
+                  <strong id="build-mortar-out" class="text-sm font-black text-slate-700">24 Bags</strong> (~2.10 Tons Sand)
+                </div>
+                <div class="flex items-center justify-end">
+                  <button onclick="injectBuilderItems()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold py-2 px-3 rounded-lg flex items-center gap-1 shadow-sm"><i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> Inject Bricks & Mortar</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Landscaper Sizer -->
+            <div id="sizer-landscaper" class="sizer-block hidden bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-4">
+              <h4 class="text-sm font-bold text-slate-800">🌳 Groundwork, Patio & Turf Aggregates</h4>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1">PATIO/SURFACE AREA (SQM)</label>
+                  <input type="number" id="land-area" value="30" oninput="runLandCalc()" class="w-full bg-white border border-slate-300 rounded-lg p-2 font-bold text-sm">
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1">MOT SUB-BASE DEPTH (MM)</label>
+                  <input type="number" id="land-depth" value="100" oninput="runLandCalc()" class="w-full bg-white border border-slate-300 rounded-lg p-2 font-bold text-sm">
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1">SLAB QUALITY (£/SQM)</label>
+                  <input type="number" id="land-cost" value="45" oninput="runLandCalc()" class="w-full bg-white border border-slate-300 rounded-lg p-2 font-bold text-sm">
+                </div>
+              </div>
+              <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-white p-3 rounded-lg border border-slate-200">
+                <div class="text-xs space-y-1">
+                  <div>Aggregate Tonnage: <strong id="land-mot-out" class="text-sm font-black text-amber-500">6.00 Tonnes MOT</strong> (Sharp Sand Bags: <span id="land-sand-out">24</span>)</div>
+                  <div class="text-[10px] text-slate-400">Assumes compacted base density multiplier of 2.0.</div>
+                </div>
+                <button onclick="injectLandItems()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs py-2 px-3 rounded-lg flex items-center gap-1 shadow-sm"><i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> Sizing Slabs & Aggregates</button>
+              </div>
+            </div>
+
+            <!-- Domestic Heating Sizer -->
+            <div id="sizer-heating_domestic" class="sizer-block hidden bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-4">
+              <h4 class="text-sm font-bold text-slate-800">🔥 Domestic Boiler Selector & Gas Flow Specs</h4>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1">AVERAGE HOUSE TYPE</label>
+                  <select id="heat-dom-type" onchange="runHeatDomCalc()" class="w-full bg-white border border-slate-300 rounded-lg p-2 font-bold text-sm">
+                    <option value="apartment">Apartment / 1 Bath / Small Flat</option>
+                    <option value="medium" selected>Standard 3 Bed Semi-detached</option>
+                    <option value="large">Large Detached Property / 2+ Baths</option>
+                  </select>
+                </div>
+                <div>
+                  <span class="block text-[11px] font-bold text-slate-400 uppercase mb-1">RECOMMENDED HARDWARE RATINGS</span>
+                  <div id="heat-dom-reco" class="p-2 bg-white rounded border border-slate-300 text-xs font-bold text-slate-700">Semi-detached House (28-32 kW Combi)</div>
+                </div>
+              </div>
+              <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-white p-3 rounded-lg border border-slate-200">
+                <p class="text-xs text-slate-400">Auto injects appropriate boiler package model, magnetic filter, and certification fee rows instantly.</p>
+                <button onclick="injectHeatDomItems()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs py-2 px-3 rounded-lg flex items-center gap-1 shadow-sm"><i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> Apply Domestic Package</button>
+              </div>
+            </div>
+
+            <!-- Commercial Heating Sizer -->
+            <div id="sizer-heating_commercial" class="sizer-block hidden bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-4">
+              <h4 class="text-sm font-bold text-slate-800">🏭 Commercial Ventilation & Plant Room Specs</h4>
+              <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1">INPUT CAPACITY (KW)</label>
+                  <input type="number" id="heat-comm-kw" value="120" oninput="runHeatCommCalc()" class="w-full bg-white border border-slate-300 rounded-lg p-2 font-bold text-sm">
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1">TOTAL GAS RUN (M)</label>
+                  <input type="number" id="heat-comm-run" value="30" oninput="runHeatCommCalc()" class="w-full bg-white border border-slate-300 rounded-lg p-2 font-bold text-sm">
+                </div>
+                <div class="col-span-2">
+                  <span class="block text-[11px] font-bold text-slate-400 uppercase mb-1">RECO PIPE CORE</span>
+                  <div id="heat-comm-pipe" class="p-2 bg-white rounded border border-slate-200 text-xs font-bold">42mm (1.5") Copper (Recommended size)</div>
+                </div>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-3 bg-white p-3 rounded-lg border border-slate-200 text-xs">
+                <div>
+                  <span class="text-slate-400 block">Required Net Free Vent Area:</span>
+                  <strong id="heat-comm-vent" class="text-sm font-black text-slate-800">250 cm²</strong> (at high/low levels)
+                </div>
+                <div>
+                  <span class="text-slate-400 block">Sizing Directive:</span>
+                  <span class="text-[10px] text-slate-400">Assumes BS 6644 standard boiler room guidelines.</span>
+                </div>
+                <div class="flex items-center justify-end">
+                  <button onclick="injectHeatCommItems()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold py-2 px-3 rounded-lg flex items-center gap-1 shadow-sm"><i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> Apply Commercial Items</button>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- ESTIMATE WORKSPACE MATRIX -->
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h3 class="font-extrabold text-lg text-slate-800">Line Items & Materials</h3>
+              <p class="text-xs text-slate-500">Add products or labor. <strong class="text-violet-600">Double click any cell below</strong> (Component, Category, Price, Qty, Unit) to edit directly!</p>
+            </div>
+            <span class="bg-violet-100 text-violet-800 text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md">Direct Editing Active</span>
+          </div>
+
+          <!-- Direct Manual Entry Form -->
+          <div class="p-5 bg-slate-50 border-b border-slate-200 grid grid-cols-2 md:grid-cols-6 gap-3 items-end">
+            <div class="col-span-2">
+              <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">Item Title or Description</label>
+              <input type="text" id="manual-name" placeholder="e.g., Replacement Switch Plate" class="w-full bg-white border border-slate-300 rounded-lg p-2 text-xs font-semibold focus:outline-none focus:border-amber-500">
+            </div>
+            <div>
+              <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">Unit Cost (£)</label>
+              <input type="number" id="manual-cost" value="10.00" step="0.01" class="w-full bg-white border border-slate-300 rounded-lg p-2 text-xs font-semibold focus:outline-none focus:border-amber-500">
+            </div>
+            <div>
+              <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">Quantity</label>
+              <input type="number" id="manual-qty" value="1" class="w-full bg-white border border-slate-300 rounded-lg p-2 text-xs font-semibold focus:outline-none focus:border-amber-500">
+            </div>
+            <div>
+              <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">Unit / Category</label>
+              <select id="manual-category" class="w-full bg-white border border-slate-300 rounded-lg p-2 text-xs font-semibold focus:outline-none focus:border-amber-500">
+                <option value="Materials|Each">Materials (Each)</option>
+                <option value="Materials|Meter">Materials (Meter)</option>
+                <option value="Materials|Bag">Materials (Bag)</option>
+                <option value="Labor|Hour">Labor (Hour)</option>
+                <option value="Labor|Job">Labor (Job)</option>
+              </select>
+            </div>
+            <div>
+              <button onclick="addManualRow()" class="w-full bg-slate-800 hover:bg-slate-900 text-white font-bold py-2.5 rounded-lg text-xs tracking-wider uppercase transition-colors">+ Add Item</button>
+            </div>
+          </div>
+
+          <!-- Quick Catalog Chips Quick Adding -->
+          <div class="p-4 bg-slate-50/50 border-b border-slate-200">
+            <span class="text-[10px] uppercase font-bold text-slate-400 block mb-2">QUICK CATALOG ADD:</span>
+            <div id="quick-catalog-container" class="flex flex-wrap gap-2">
+              <!-- Chips injected programmatically based on industry selection -->
+            </div>
+          </div>
+
+          <!-- Main Core Matrix Layout Grid Table -->
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm border-collapse">
+              <thead>
+                <tr class="bg-slate-50 text-slate-500 uppercase text-[11px] font-extrabold tracking-wider border-b border-slate-200">
+                  <th class="px-6 py-3">Component Detail</th>
+                  <th class="px-6 py-3">Category</th>
+                  <th class="px-6 py-3">Unit Cost</th>
+                  <th class="px-6 py-3 text-center">Qty</th>
+                  <th class="px-6 py-3">Unit</th>
+                  <th class="px-6 py-3 text-right">Total Price</th>
+                  <th class="px-6 py-3"></th>
+                </tr>
+              </thead>
+              <tbody id="builder-items-tbody" class="divide-y divide-slate-100">
+                <!-- Row Items inserted dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Adjustments Matrix & Totals Column Layout -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="bg-white rounded-xl p-5 border border-slate-200 space-y-4">
+            <h3 class="font-extrabold text-sm text-slate-800 uppercase tracking-wider">Taxes & Discounts Adjustments</h3>
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-500 mb-1.5">Fixed Discount (£)</label>
+              <div class="relative">
+                <span class="absolute left-3 top-2.5 font-bold text-slate-400 text-sm">£</span>
+                <input type="number" id="builder-discount" value="0" oninput="calculateQuoteTotals(); triggerAutosave();" class="w-full bg-slate-50 border border-slate-200 rounded-lg py-2 pl-7 pr-3 font-semibold text-sm focus:outline-none focus:border-amber-500">
+              </div>
+            </div>
+            <div class="space-y-1.5">
+              <label class="block text-xs font-bold uppercase text-slate-500">Custom Conditions & Notes</label>
+              <textarea id="builder-notes" rows="4" oninput="updatePDFPreview(); triggerAutosave();" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-xs font-semibold focus:outline-none focus:border-amber-500">Thank you for requesting this quotation. All works are fully insured.</textarea>
+            </div>
+          </div>
+
+          <div class="bg-slate-900 text-white rounded-xl p-5 border border-slate-800 flex flex-col justify-between shadow-md">
+            <div>
+              <h3 class="font-extrabold text-sm text-slate-400 uppercase tracking-wider">Estimate Value Summary</h3>
+              <div class="h-px bg-slate-800 my-3"></div>
+            </div>
+            <div class="space-y-2 text-sm font-semibold">
+              <div class="flex justify-between">
+                <span class="text-slate-400">Total Materials & Labor:</span>
+                <span id="summary-subtotal">£0.00</span>
+              </div>
+              <div class="flex justify-between text-rose-400 hidden" id="summary-discount-row">
+                <span>Corporate Discount:</span>
+                <span id="summary-discount">-£0.00</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-400">Net Taxable:</span>
+                <span id="summary-taxable">£0.00</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-400">VAT Charged (<span id="summary-vat-rate">20</span>%):</span>
+                <span id="summary-vat-amount">£0.00</span>
+              </div>
+              <div class="h-px bg-slate-800 my-2"></div>
+              <div class="flex justify-between text-lg font-black">
+                <span class="text-amber-500">GRAND ESTIMATE:</span>
+                <span class="text-amber-500" id="summary-grand-total">£0.00</span>
+              </div>
+            </div>
+            <div class="mt-5">
+              <button onclick="handleDownloadPDF()" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-black tracking-wider uppercase py-3 rounded-lg text-sm transition-all shadow-md flex items-center justify-center gap-2">
+                <i data-lucide="download" class="w-4 h-4"></i> Download High-Fidelity PDF Quote
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- FORMAL PDF PREVIEW LETTERHEAD -->
+        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+          <div class="flex justify-between items-center mb-4">
+            <h3 class="font-extrabold text-slate-400 uppercase tracking-wider text-xs">FORMAL PREVIEW LETTERHEAD</h3>
+            <span class="text-[10px] text-slate-400">Changes update fields automatically</span>
+          </div>
+
+          <div class="border border-slate-200 rounded-xl overflow-hidden shadow bg-white text-slate-800 p-8 max-w-[800px] mx-auto" id="formal-pdf-content">
+            <!-- Letterhead Header -->
+            <div class="flex flex-col md:flex-row justify-between items-start border-b border-slate-300 pb-6 gap-4">
+              <div>
+                <h2 id="pdf-company-name" class="text-2xl font-black text-slate-900 tracking-tight uppercase">Elite Trade Services Ltd</h2>
+                <p class="text-xs text-slate-500 font-bold uppercase tracking-wider mt-1">General Trade Contractors & Engineering</p>
+                <div class="text-xs text-slate-600 space-y-1 mt-4">
+                  <p id="pdf-company-address">Suite 15, Techway Hub, East London, EC1A 4HD</p>
+                  <p>Owner: <strong id="pdf-company-owner" class="text-slate-800">Alex Mercer</strong> | Email: <strong id="pdf-company-email" class="text-slate-800">info@elitetradeservices.co.uk</strong></p>
+                  <p>Tel: <strong id="pdf-company-phone" class="text-slate-800">020 7946 0958</strong></p>
+                </div>
+              </div>
+              <div class="text-left md:text-right">
+                <div id="pdf-trade-badge" class="bg-slate-900 text-amber-500 text-xs font-black uppercase tracking-wider px-3 py-1.5 rounded-md inline-block">ELECTRICIAN ESTIMATE</div>
+                <div class="text-xs text-slate-600 mt-4 space-y-1">
+                  <div>Date: <strong id="pdf-date" class="text-slate-800">01/01/2026</strong></div>
+                  <div>Validity: <strong class="text-slate-800">30 Days</strong></div>
+                  <div>Doc ID: <strong id="pdf-doc-id" class="text-slate-800">EST-7721</strong></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Customer Block -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 my-6 text-xs text-slate-600">
+              <div>
+                <span class="font-black text-slate-400 uppercase tracking-wider block mb-1">QUOTATION FOR</span>
+                <strong id="pdf-client-name" class="text-sm font-black text-slate-900 block">Standard Walk-In Customer</strong>
+                <p id="pdf-client-company" class="font-bold">Not Specified</p>
+                <p id="pdf-client-address" class="mt-1">Street Address</p>
+                <p id="pdf-client-contact" class="mt-1"></p>
+              </div>
+              <div>
+                <span class="font-black text-slate-400 uppercase tracking-wider block mb-1">SCOPE OF SERVICES</span>
+                <strong id="pdf-quote-title" class="text-sm font-black text-slate-900 block">Installation Works</strong>
+                <p class="mt-1">Primary Sector Trade: <span id="pdf-industry-txt" class="font-bold uppercase">ELECTRICIAN</span></p>
+                <p class="mt-1">VAT Number: <span id="pdf-company-vat" class="font-bold">GB 123 4567 89</span></p>
+              </div>
+            </div>
+
+            <!-- Items list inside PDF -->
+            <div class="my-6">
+              <table class="w-full text-left text-xs border-collapse">
+                <thead>
+                  <tr class="border-b-2 border-slate-300 text-slate-400 uppercase font-black tracking-wider text-[10px]">
+                    <th class="py-2.5">ITEM & DETAILS</th>
+                    <th class="py-2.5">TYPE</th>
+                    <th class="py-2.5 text-right">UNIT PRICE</th>
+                    <th class="py-2.5 text-center">QTY</th>
+                    <th class="py-2.5 text-right">TOTAL</th>
+                  </tr>
+                </thead>
+                <tbody id="pdf-items-tbody" class="divide-y divide-slate-200">
+                  <!-- Injected dynamically -->
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Terms & Sum Block -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-6 border-t border-slate-300 text-xs text-slate-600">
+              <div>
+                <span class="font-black text-slate-400 uppercase tracking-wider block mb-1">ADDITIONAL NOTES & CONDITIONS</span>
+                <p id="pdf-custom-notes" class="italic text-slate-500 mb-4 font-semibold">"Thank you for requesting this quotation. All works are fully insured."</p>
+                <strong id="pdf-payment-terms" class="text-[10px] tracking-wider text-slate-800 block uppercase font-black">TERMS: PAYMENT DUE WITHIN 14 DAYS OF INVOICE.</strong>
+              </div>
+              <div class="bg-slate-50 rounded-xl p-4 text-slate-700 space-y-2 text-xs">
+                <div class="flex justify-between font-bold">
+                  <span>Subtotal:</span>
+                  <span id="pdf-subtotal">£0.00</span>
+                </div>
+                <div class="flex justify-between font-bold text-rose-600 hidden" id="pdf-discount-row">
+                  <span>Discount Applied:</span>
+                  <span id="pdf-discount">-£0.00</span>
+                </div>
+                <div class="flex justify-between font-bold">
+                  <span>VAT Standard (<span id="pdf-vat-rate">20</span>%):</span>
+                  <span id="pdf-vat-amount">£0.00</span>
+                </div>
+                <div class="h-px bg-slate-300 my-2"></div>
+                <div class="flex justify-between text-base font-black text-slate-900">
+                  <span>Grand Total:</span>
+                  <span id="pdf-grand-total">£0.00</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CLIENTS DATABASE MANAGEMENT TAB -->
+      <div id="tab-clients" class="tab-content space-y-6 max-w-6xl mx-auto">
+        <div class="flex items-center gap-2">
+          <i data-lucide="users" class="text-amber-500 w-6 h-6"></i>
+          <h2 class="text-2xl font-black text-slate-800">Clients Ledger</h2>
+        </div>
+        <div class="bg-white rounded-xl p-6 border border-slate-200 shadow-sm">
+          <h3 class="font-extrabold text-sm uppercase text-slate-400 mb-4 tracking-wider">Register New Customer Profile</h3>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-500 mb-1">Client Full Name</label>
+              <input type="text" id="client-add-name" placeholder="e.g., Sarah Finchley" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 font-bold text-sm">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-500 mb-1">Company / Organization</label>
+              <input type="text" id="client-add-company" placeholder="e.g., Apex Real Estates (or Blank)" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 font-bold text-sm">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-500 mb-1">Contact Phone</label>
+              <input type="text" id="client-add-phone" placeholder="e.g., 07700 900077" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 font-bold text-sm">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-500 mb-1">Email Address</label>
+              <input type="email" id="client-add-email" placeholder="e.g., sarah@gmail.com" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 font-bold text-sm">
+            </div>
+            <div class="col-span-2">
+              <label class="block text-xs font-bold text-slate-500 mb-1">Billing & Site Address</label>
+              <input type="text" id="client-add-address" placeholder="e.g., 42 Baker Street, London, W1U 7EU" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 font-bold text-sm">
+            </div>
+          </div>
+          <div class="mt-4 flex justify-end">
+            <button onclick="handleRegisterClient()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold px-5 py-2.5 rounded-lg text-sm flex items-center gap-1"><i data-lucide="plus-circle" class="w-4 h-4"></i> Register Client Profile</button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="p-5 border-b border-slate-200"><h3 class="font-extrabold text-base text-slate-800">Active Ledger Accounts</h3></div>
+          <div class="divide-y divide-slate-100" id="clients-ledger-container">
+            <!-- Dynamic Content -->
+          </div>
+        </div>
+      </div>
+
+      <!-- MASTER PRICE-BOOK CATALOG TAB -->
+      <div id="tab-catalog" class="tab-content space-y-6 max-w-6xl mx-auto">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="flex items-center gap-2">
+            <i data-lucide="book-open" class="text-amber-500 w-6 h-6"></i>
+            <h2 class="text-2xl font-black text-slate-800">Price-Book Master Catalogs</h2>
+          </div>
+          <select id="catalog-industry-select" onchange="renderCatalogTable(); updateCatalogChips();" class="bg-slate-900 border border-slate-700 text-amber-400 font-bold px-4 py-2 rounded-lg text-sm focus:outline-none">
+            <option value="electrician">⚡ Electrician Standard</option>
+            <option value="plumber">💧 Plumber Standard</option>
+            <option value="builder">🏗️ Builder Standard</option>
+            <option value="landscaper">🌳 Landscaper Standard</option>
+            <option value="heating_domestic">🔥 Heating (Domestic)</option>
+            <option value="heating_commercial">🏭 Heating (Commercial)</option>
+          </select>
+        </div>
+
+        <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm">
+          <h3 class="font-extrabold text-xs uppercase text-slate-400 mb-4 tracking-wider">Add Custom Catalog Item</h3>
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
+            <div>
+              <label class="block text-xs font-bold text-slate-500 mb-1">Catalog Item Title</label>
+              <input type="text" id="cat-add-name" placeholder="e.g., Solder ring tee 15mm" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 font-bold text-sm">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-500 mb-1">Standard Cost (£)</label>
+              <input type="number" id="cat-add-cost" placeholder="0.00" step="0.01" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 font-bold text-sm">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-500 mb-1">Unit / Category</label>
+              <select id="cat-add-meta" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 font-bold text-sm">
+                <option value="Materials|Each">Materials (Each)</option>
+                <option value="Materials|Meter">Materials (Meter)</option>
+                <option value="Materials|Bag">Materials (Bag)</option>
+                <option value="Labor|Hour">Labor (Hour)</option>
+              </select>
+            </div>
+            <button onclick="handleCatalogAdd()" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold px-4 py-2.5 rounded-lg text-sm flex items-center justify-center gap-1.5"><i data-lucide="plus-circle" class="w-4 h-4"></i> Add to Catalog</button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="p-5 border-b border-slate-200">
+            <h3 class="font-extrabold text-sm uppercase text-slate-400 tracking-wider">Material Components Listings</h3>
+            <p class="text-xs text-slate-500 mt-1">Double click any value field to edit directly in the registry database.</p>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm border-collapse">
+              <thead>
+                <tr class="bg-slate-50 text-slate-500 uppercase text-[11px] font-extrabold tracking-wider border-b border-slate-200">
+                  <th class="px-6 py-3.5">Component / Product Title</th>
+                  <th class="px-6 py-3.5">Trade Sector</th>
+                  <th class="px-6 py-3.5">Standard Base Cost</th>
+                  <th class="px-6 py-3.5">Unit Metric</th>
+                  <th class="px-6 py-3.5">Addons Type</th>
+                  <th class="px-6 py-3.5 text-center">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="catalog-table-tbody" class="divide-y divide-slate-100">
+                <!-- Programmatic Injections -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- SETTINGS TAB -->
+      <div id="tab-settings" class="tab-content space-y-6 max-w-4xl mx-auto">
+        <div class="flex items-center gap-2">
+          <i data-lucide="settings" class="text-amber-500 w-6 h-6"></i>
+          <h2 class="text-2xl font-black text-slate-800">Business Profile Settings</h2>
+        </div>
+        <div class="bg-white rounded-xl p-6 border border-slate-200 shadow-sm space-y-6">
+          <div>
+            <h3 class="font-extrabold text-base text-slate-800">Company Credentials & Letterhead Information</h3>
+            <p class="text-xs text-slate-500 mt-1">These details are instantly injected into dynamic corporate client-side PDF layouts.</p>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <label class="block text-xs font-bold text-slate-500 mb-1">Company Registered Name</label>
+              <input type="text" id="settings-name" value="Elite Trade Services Ltd" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 font-bold text-sm">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-500 mb-1">Owner / Operator Full Name</label>
+              <input type="text" id="settings-owner" value="Alex Mercer" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 font-bold text-sm">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-500 mb-1">Business Contact Email</label>
+              <input type="email" id="settings-email" value="info@elitetradeservices.co.uk" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 font-bold text-sm">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-500 mb-1">Office Telephone Number</label>
+              <input type="text" id="settings-phone" value="020 7946 0958" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 font-bold text-sm">
+            </div>
+            <div class="md:col-span-2">
+              <label class="block text-xs font-bold text-slate-500 mb-1">Physical/Corporate Registered Address</label>
+              <input type="text" id="settings-address" value="Suite 15, Techway Hub, East London, EC1A 4HD" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 font-bold text-sm">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-500 mb-1">VAT registration Number</label>
+              <input type="text" id="settings-vat" value="GB 123 4567 89" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 font-bold text-sm">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-500 mb-1">Default Terms & Pay Windows</label>
+              <input type="text" id="settings-terms" value="PAYMENT DUE WITHIN 14 DAYS OF INVOICE." class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 font-bold text-sm">
+            </div>
+          </div>
+          <div class="pt-4 border-t border-slate-200 flex justify-end">
+            <button onclick="saveBusinessSettings()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-black px-6 py-2.5 rounded-lg text-sm flex items-center gap-1.5 shadow-sm"><i data-lucide="check" class="w-4 h-4"></i> Save & Apply to Letterhead</button>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- FIREBASE / FIRESTORE STORAGE MODULE -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // Setup global context references
+    let db = null;
+    let auth = null;
+    let appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+
+    // Verify system context availability
+    const isFirebaseConfigured = typeof __firebase_config !== 'undefined';
+    if (isFirebaseConfigured) {
+      try {
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+        auth = getAuth(app);
+      } catch (e) {
+        console.error("Firebase integration failure, executing in Offline mode:", e);
+      }
+    }
+
+    // Expose helpers globally to allow interaction from existing script
+    window.db = db;
+    window.auth = auth;
+    window.appId = appId;
+    window.doc = doc;
+    window.setDoc = setDoc;
+    window.getDoc = getDoc;
+
+    // Trigger immediate custom session login block
+    if (auth) {
+      initFirebaseSession();
+    } else {
+      updateSyncBadgeStatus('local');
+    }
+
+    async function initFirebaseSession() {
+      updateSyncBadgeStatus('connecting');
+      try {
+        // Authenticate priority Custom token, fallback to standard Anonymous session
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+      } catch (err) {
+        console.warn("Primary custom auth token failed, attempting secure fallback:", err);
+        try {
+          await signInAnonymously(auth);
+        } catch (e) {
+          console.error("Authentication rejected entirely. Operating in local memory fallback:", e);
+          updateSyncBadgeStatus('local');
+          return;
+        }
+      }
+
+      // Sync active state listener
+      onAuthStateChanged(auth, async (user) => {
+        if (user) {
+          updateSyncBadgeStatus('connected');
+          await loadStateFromCloud();
+        } else {
+          updateSyncBadgeStatus('local');
+        }
+      });
+    }
+
+    // Pull document objects strictly matching strict schema constraints (RULE 1)
+    async function loadStateFromCloud() {
+      if (!db || !auth.currentUser) return;
+      try {
+        const userId = auth.currentUser.uid;
+
+        // Settings Block Document Get
+        const settingsSnap = await getDoc(doc(db, 'artifacts', appId, 'users', userId, 'settings', 'profile'));
+        if (settingsSnap.exists()) {
+          const profile = settingsSnap.data();
+          window.companyDetails = { ...window.companyDetails, ...profile };
+          applyLoadedSettings();
+        }
+
+        // Clients Ledger Document Get
+        const clientsSnap = await getDoc(doc(db, 'artifacts', appId, 'users', userId, 'clients', 'list'));
+        if (clientsSnap.exists()) {
+          window.clients = clientsSnap.data().list || [];
+          window.renderClientsLedger();
+          window.repopulateBuilderClientSelect();
+        }
+
+        // Saved Estimates List Document Get
+        const quotesSnap = await getDoc(doc(db, 'artifacts', appId, 'users', userId, 'savedQuotes', 'list'));
+        if (quotesSnap.exists()) {
+          window.savedQuotes = quotesSnap.data().list || [];
+          window.updateDashboardStats();
+          window.renderDashboardTable();
+        }
+
+        // Price Book Master Document Get
+        const catalogSnap = await getDoc(doc(db, 'artifacts', appId, 'users', userId, 'catalogs', 'master'));
+        if (catalogSnap.exists()) {
+          window.catalogs = { ...window.catalogs, ...catalogSnap.data().data };
+          window.renderCatalogTable();
+          window.updateCatalogChips();
+        }
+
+        // Workspace Document Get
+        const workspaceSnap = await getDoc(doc(db, 'artifacts', appId, 'users', userId, 'activeWorkspace', 'state'));
+        if (workspaceSnap.exists()) {
+          const ws = workspaceSnap.data();
+          window.quoteItems = ws.quoteItems || [];
+          document.getElementById('builder-quote-title').value = ws.quoteTitle || 'Installation Works';
+          document.getElementById('builder-industry').value = ws.selectedIndustry || 'electrician';
+          window.vatRate = typeof ws.vatRate !== 'undefined' ? ws.vatRate : 20;
+          document.getElementById('builder-discount').value = ws.discountAmount || 0;
+          document.getElementById('builder-notes').value = ws.customNotes || 'Thank you for requesting this quotation. All works are fully insured.';
+          
+          window.onIndustryChange(ws.selectedIndustry || 'electrician');
+          window.setVatRate(window.vatRate);
+        }
+
+        window.renderBuilderWorkspaceTable();
+        window.updatePDFPreview();
+        updateSyncBadgeStatus('saved');
+      } catch (err) {
+        console.error("Critical Failure while fetching profile templates from Cloud:", err);
+        updateSyncBadgeStatus('error');
+      }
+    }
+
+    function applyLoadedSettings() {
+      const details = window.companyDetails;
+      document.getElementById('settings-name').value = details.name;
+      document.getElementById('settings-owner').value = details.owner;
+      document.getElementById('settings-email').value = details.email;
+      document.getElementById('settings-phone').value = details.phone;
+      document.getElementById('settings-address').value = details.address;
+      document.getElementById('settings-vat').value = details.vatNumber;
+      document.getElementById('settings-terms').value = details.paymentTerms;
+
+      document.getElementById('header-company-name').innerText = details.name;
+      document.getElementById('footer-company-name').innerText = details.name;
+      document.getElementById('footer-owner-name').innerText = details.owner;
+
+      document.getElementById('pdf-company-name').innerText = details.name;
+      document.getElementById('pdf-company-address').innerText = details.address;
+      document.getElementById('pdf-company-owner').innerText = details.owner;
+      document.getElementById('pdf-company-email').innerText = details.email;
+      document.getElementById('pdf-company-phone').innerText = details.phone;
+      document.getElementById('pdf-company-vat').innerText = details.vatNumber;
+      document.getElementById('pdf-payment-terms').innerText = `TERMS: ${details.paymentTerms.toUpperCase()}`;
+    }
+
+    // Helper functions exported on window for synchronous execution loops
+    window.applyLoadedSettings = applyLoadedSettings;
+  </script>
+
+  <!-- CORE JAVASCRIPT LOGIC SUITE -->
+  <script>
+    // Global Local States
+    let activeTab = 'dashboard';
+    let showSizingTool = true;
+    let vatRate = 20;
+    
+    let companyDetails = {
+      name: 'Elite Trade Services Ltd',
+      owner: 'Alex Mercer',
+      email: 'info@elitetradeservices.co.uk',
+      phone: '020 7946 0958',
+      address: 'Suite 15, Techway Hub, East London, EC1A 4HD',
+      vatNumber: 'GB 123 4567 89',
+      paymentTerms: 'PAYMENT DUE WITHIN 14 DAYS OF INVOICE.'
+    };
+
+    let clients = [];
+    let quoteItems = [];
+    let savedQuotes = [];
+    
+    // Default master directories catalog registry
+    let catalogs = {
+      electrician: [
+        { id: 'e1', name: 'Twin & Earth Cable 2.5mm² (100m Drum)', cost: 75.00, unit: 'Drum', category: 'Materials' },
+        { id: 'e2', name: 'Twin & Earth Cable 1.5mm² (100m Drum)', cost: 52.00, unit: 'Drum', category: 'Materials' },
+        { id: 'e3', name: '10-Way Metal Consumer Unit Dual RCD', cost: 185.00, unit: 'Each', category: 'Materials' },
+        { id: 'e4', name: '2-Gang 13A Double Switched Socket', cost: 8.50, unit: 'Each', category: 'Materials' },
+        { id: 'e5', name: 'LED Fire-Rated IP65 Downlight (Warm White)', cost: 12.50, unit: 'Each', category: 'Materials' },
+        { id: 'e7', name: 'Qualified Electrician Standard Labor', cost: 45.00, unit: 'Hour', category: 'Labor' }
+      ],
+      plumber: [
+        { id: 'p1', name: 'Copper Pipe 15mm x 3m Length', cost: 14.50, unit: 'Length', category: 'Materials' },
+        { id: 'p2', name: 'Copper Pipe 22mm x 3m Length', cost: 26.00, unit: 'Length', category: 'Materials' },
+        { id: 'p4', name: 'Thermostatic Radiator Valve TRV Chrome', cost: 18.00, unit: 'Each', category: 'Materials' },
+        { id: 'p5', name: 'Double Panel Radiator (600mm x 1000mm)', cost: 85.00, unit: 'Each', category: 'Materials' },
+        { id: 'p7', name: 'Senior Plumbing Engineer Labor Rate', cost: 50.00, unit: 'Hour', category: 'Labor' }
+      ],
+      builder: [
+        { id: 'b1', name: 'Standard Facing Bricks (Pallet of 400)', cost: 320.00, unit: 'Pallet', category: 'Materials' },
+        { id: 'b2', name: 'Cement General Purpose 25kg Bag', cost: 8.50, unit: 'Bag', category: 'Materials' },
+        { id: 'b3', name: 'Building Sand Bulk Bag 800kg', cost: 68.00, unit: 'Bulk Bag', category: 'Materials' },
+        { id: 'b6', name: 'Bricklayer Specialist Crew Base Labor', cost: 55.00, unit: 'Hour', category: 'Labor' }
+      ],
+      landscaper: [
+        { id: 'l1', name: 'Premium Turf Rolls (Sqm Covered Area)', cost: 6.50, unit: 'Sqm', category: 'Materials' },
+        { id: 'l2', name: 'Natural Indian Sandstone Paving Slab pack', cost: 440.00, unit: 'Pack', category: 'Materials' },
+        { id: 'l3', name: 'Mot Type 1 Sub Base Aggregate Bulk Bag', cost: 72.00, unit: 'Bulk Bag', category: 'Materials' },
+        { id: 'l6', name: 'Senior Landscape Contractor', cost: 42.00, unit: 'Hour', category: 'Labor' }
+      ],
+      heating_domestic: [
+        { id: 'hd1', name: 'Combi Gas Boiler 30kW Brand-A Premium', cost: 980.00, unit: 'Each', category: 'Materials' },
+        { id: 'hd3', name: 'Magnetic Central Heating System Filter', cost: 95.00, unit: 'Each', category: 'Materials' },
+        { id: 'hd6', name: 'Gas Safe Registered Engineer Install Labor', cost: 60.00, unit: 'Hour', category: 'Labor' }
+      ],
+      heating_commercial: [
+        { id: 'hc1', name: 'Commercial Floor Standing Boiler 80kW', cost: 3600.00, unit: 'Each', category: 'Materials' },
+        { id: 'hc2', name: 'Gas Safety Interlock Control Panel System', cost: 480.00, unit: 'Each', category: 'Materials' },
+        { id: 'hc7', name: 'Certified Commercial Gas safe Tech Labor', cost: 85.00, unit: 'Hour', category: 'Labor' }
+      ]
+    };
+
+    // Initialize layout and state loaders
+    window.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      document.getElementById('pdf-date').innerText = new Date().toLocaleDateString('en-GB');
+      document.getElementById('pdf-doc-id').innerText = 'EST-' + Math.floor(1000 + Math.random() * 9000);
+      onIndustryChange('electrician');
+      renderClientsLedger();
+      renderCatalogTable();
+      updateDashboardStats();
+    });
+
+    // Toggle selected tab configuration on controls
+    function switchTab(tabId) {
+      activeTab = tabId;
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+      document.getElementById(`tab-${tabId}`).classList.add('active');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.remove('bg-amber-500', 'text-slate-900', 'shadow');
+        btn.classList.add('hover:bg-slate-800', 'text-slate-300');
+      });
+      const activeBtn = document.getElementById(`nav-${tabId}`);
+      if(activeBtn) {
+        activeBtn.classList.add('bg-amber-500', 'text-slate-900', 'shadow');
+        activeBtn.classList.remove('hover:bg-slate-800', 'text-slate-300');
+      }
+    }
+
+    function toggleSizer() {
+      showSizingTool = !showSizingTool;
+      const el = document.getElementById('sizer-container');
+      const btn = document.getElementById('btn-toggle-sizer');
+      if(showSizingTool) {
+        el.classList.remove('hidden');
+        btn.innerHTML = `<i data-lucide="eye-off" class="w-3.5 h-3.5"></i> Collapse Sizer`;
+      } else {
+        el.classList.add('hidden');
+        btn.innerHTML = `<i data-lucide="eye" class="w-3.5 h-3.5"></i> Expand Sizer`;
+      }
+      lucide.createIcons();
+    }
+
+    function onIndustryChange(industry) {
+      document.querySelectorAll('.sizer-block').forEach(b => b.classList.add('hidden'));
+      const activeSizer = document.getElementById(`sizer-${industry}`);
+      if(activeSizer) activeSizer.classList.remove('hidden');
+      
+      document.getElementById('pdf-trade-badge').innerText = `${industry.toUpperCase().replace('_', ' ')} ESTIMATE`;
+      document.getElementById('pdf-industry-txt').innerText = industry.replace('_', ' ');
+      document.getElementById('catalog-industry-select').value = industry;
+      
+      updateCatalogChips();
+      if(industry === 'electrician') runElecCalc();
+      if(industry === 'plumber') runPlumbCalc();
+      if(industry === 'builder') runBuilderCalc();
+      if(industry === 'landscaper') runLandCalc();
+      if(industry === 'heating_domestic') runHeatDomCalc();
+      if(industry === 'heating_commercial') runHeatCommCalc();
+    }
+
+    function updateCatalogChips() {
+      const ind = document.getElementById('builder-industry').value;
+      const container = document.getElementById('quick-catalog-container');
+      container.innerHTML = '';
+      const items = catalogs[ind] || [];
+      items.forEach(item => {
+        const btn = document.createElement('button');
+        btn.className = "bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs px-2.5 py-1.5 rounded-lg border border-slate-200 flex items-center gap-1 transition-all";
+        btn.onclick = () => handleQuickCatalogAdd(item);
+        btn.innerHTML = `<i data-lucide="plus" class="w-3 h-3 text-amber-500"></i><span class="font-semibold">${item.name.substring(0,18)}...</span> <strong class="text-slate-500">(£${item.cost.toFixed(2)})</strong>`;
+        container.appendChild(btn);
+      });
+      lucide.createIcons();
+    }
+
+    // Sizing Calculation Routines
+    function runElecCalc() {
+      const amps = parseFloat(document.getElementById('elec-amps').value) || 0;
+      const len = parseFloat(document.getElementById('elec-length').value) || 0;
+      const csa = parseFloat(document.getElementById('elec-csa').value) || 2.5;
+      const limitPct = parseFloat(document.getElementById('elec-limit').value) || 5;
+
+      let mv = 18.0;
+      if (csa === 1.5) mv = 29.0;
+      if (csa === 2.5) mv = 18.0;
+      if (csa === 4.0) mv = 11.0;
+      if (csa === 6.0) mv = 7.3;
+      if (csa === 10.0) mv = 4.4;
+
+      const drop = ((mv * amps * len) / 1000).toFixed(2);
+      const maxAllowed = (230 * (limitPct / 100)).toFixed(2);
+      const pass = parseFloat(drop) <= parseFloat(maxAllowed);
+
+      document.getElementById('elec-vd-out').innerText = drop + ' V';
+      document.getElementById('elec-max-out').innerText = maxAllowed + ' V';
+      document.getElementById('elec-mv-out').innerText = mv;
+
+      const badge = document.getElementById('elec-pass-badge');
+      if(pass) {
+        badge.className = "px-2.5 py-1 rounded text-xs font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800";
+        badge.innerText = "Regs Check: Pass ✓";
+      } else {
+        badge.className = "px-2.5 py-1 rounded text-xs font-bold uppercase tracking-wider bg-rose-100 text-rose-800";
+        badge.innerText = "Regs Check: Fails Limit ✗";
+      }
+    }
+
+    function runPlumbCalc() {
+      const l = parseFloat(document.getElementById('plumb-len').value) || 0;
+      const w = parseFloat(document.getElementById('plumb-wid').value) || 0;
+      const h = parseFloat(document.getElementById('plumb-hei').value) || 0;
+      const ins = document.getElementById('plumb-ins').value;
+
+      const vol = l * w * h;
+      let mult = 40;
+      if(ins === 'poor') mult = 50;
+      if(ins === 'good') mult = 30;
+
+      const watts = Math.ceil(vol * mult);
+      const btu = Math.ceil(watts * 3.412);
+
+      document.getElementById('plumb-watts-out').innerText = watts + ' Watts';
+      document.getElementById('plumb-btu-out').innerText = btu;
+    }
+
+    function runBuilderCalc() {
+      const len = parseFloat(document.getElementById('build-len').value) || 0;
+      const hei = parseFloat(document.getElementById('build-hei').value) || 0;
+      const double = document.getElementById('build-skin').value === 'double';
+      const waste = parseFloat(document.getElementById('build-waste').value) || 0;
+
+      const area = len * hei;
+      const rawBricks = Math.ceil(area * 60 * (double ? 2 : 1));
+      const totalBricks = Math.ceil(rawBricks * (1 + waste/100));
+      const cementBags = Math.ceil((rawBricks / 120) * (double ? 1.8 : 1));
+      const sandTons = ((cementBags * 25 * 3.5) / 1000).toFixed(2);
+
+      document.getElementById('build-bricks-out').innerText = totalBricks + ' Bricks';
+      document.getElementById('build-mortar-out').innerText = cementBags + ' Bags Cement (~' + sandTons + ' Tons Sand)';
+    }
+
+    function runLandCalc() {
+      const area = parseFloat(document.getElementById('land-area').value) || 0;
+      const depth = parseFloat(document.getElementById('land-depth').value) || 0;
+      
+      const cubicM = area * (depth / 1000);
+      const mot = (cubicM * 2).toFixed(2);
+      const sand = Math.ceil(area * 0.8);
+
+      document.getElementById('land-mot-out').innerText = mot + ' Tonnes MOT';
+      document.getElementById('land-sand-out').innerText = sand;
+    }
+
+    function runHeatDomCalc() {
+      const type = document.getElementById('heat-dom-type').value;
+      let txt = "Apartment (24 kW Combi Boiler)";
+      if(type === 'medium') txt = "Semi-detached House (28-32 kW Combi)";
+      if(type === 'large') txt = "Large Detached (35-40 kW Combi)";
+      document.getElementById('heat-dom-reco').innerText = txt;
+    }
+
+    // Creating empty configuration scope
+    function handleCreateEmptyQuote() {
+      quoteItems = [];
+      document.getElementById('builder-quote-title').value = "Custom Installation Project";
+      document.getElementById('builder-discount').value = 0;
+      switchTab('builder');
+      renderBuilderWorkspaceTable();
+      triggerAutosave();
+    }
+
+    function runHeatCommCalc() {
+      const kw = parseInt(document.getElementById('heat-comm-kw').value) || 0;
+      const vent = Math.max(0, (kw - 70) * 5);
+      let pipe = '28mm (1") Copper';
+      if(kw > 100) pipe = '42mm (1.5") Copper';
+      if(kw > 200) pipe = '54mm (2") Copper';
+
+      document.getElementById('heat-comm-pipe').innerText = pipe + " (Recommended size)";
+      document.getElementById('heat-comm-vent').innerText = vent + " cm²";
+    }
+
+    // Adding dynamic items
+    function handleQuickCatalogAdd(item) {
+      const existing = quoteItems.find(q => q.name === item.name);
+      if(existing) {
+        existing.qty += 1;
+      } else {
+        quoteItems.push({
+          id: 'cat-' + Date.now() + '-' + Math.random().toString(36).substr(2,4),
+          name: item.name,
+          cost: item.cost,
+          qty: 1,
+          unit: item.unit,
+          category: item.category
+        });
+      }
+      renderBuilderWorkspaceTable();
+      triggerAutosave();
+    }
+
+    function addManualRow() {
+      const name = document.getElementById('manual-name').value.trim();
+      if(!name) return;
+      const cost = parseFloat(document.getElementById('manual-cost').value) || 0;
+      const qty = parseFloat(document.getElementById('manual-qty').value) || 1;
+      const meta = document.getElementById('manual-category').value.split('|');
+
+      quoteItems.push({
+        id: 'm-' + Date.now(),
+        name: name,
+        cost: cost,
+        qty: qty,
+        category: meta[0],
+        unit: meta[1]
+      });
+
+      document.getElementById('manual-name').value = '';
+      renderBuilderWorkspaceTable();
+      triggerAutosave();
+    }
+
+    function deleteLineItem(id) {
+      quoteItems = quoteItems.filter(item => item.id !== id);
+      renderBuilderWorkspaceTable();
+      triggerAutosave();
+    }
+
+    function updateRowQty(id, value) {
+      const item = quoteItems.find(q => q.id === id);
+      if(item) {
+        item.qty = parseFloat(value) || 0;
+        calculateQuoteTotals();
+        triggerAutosave();
+      }
+    }
+
+    // Workspace Spec Multi-Row Structural Injections
+    function injectElecItems() {
+      const size = document.getElementById('elec-csa').value;
+      const length = parseFloat(document.getElementById('elec-length').value) || 0;
+      const amps = document.getElementById('elec-amps').value;
+
+      let costPerM = 0.75;
+      if(parseFloat(size) >= 6.0) costPerM = 1.85;
+      else if(parseFloat(size) <= 1.5) costPerM = 0.52;
+
+      quoteItems.push(
+        { id: 'i-e1-'+Date.now(), name: `Low-voltage Cable Run - ${size}mm² Base Wire (${length}m, Rated ${amps}A)`, cost: costPerM, qty: length, unit: 'Meter', category: 'Materials' },
+        { id: 'i-e2-'+Date.now(), name: `Associated Circuit Breaker Protection (MCB/RCBO)`, cost: 16.50, qty: 1, unit: 'Each', category: 'Materials' },
+        { id: 'i-e3-'+Date.now(), name: `Technical Electrical Engineering Labor Run Deployment`, cost: 45.00, qty: Math.ceil(length / 10) + 1, unit: 'Hour', category: 'Labor' }
+      );
+      renderBuilderWorkspaceTable();
+      triggerAutosave();
+    }
+
+    function injectPlumbItems() {
+      const btu = document.getElementById('plumb-btu-out').innerText;
+      const calculatedCost = Math.ceil(parseInt(btu) * 0.025) + 30;
+
+      quoteItems.push(
+        { id: 'i-p1-'+Date.now(), name: `Sized Convector Radiator Core (${btu} BTU equivalent output)`, cost: calculatedCost, qty: 1, unit: 'Each', category: 'Materials' },
+        { id: 'i-p2-'+Date.now(), name: `Thermostatic TRV & Lockshield Radiator Valves Pair`, cost: 24.50, qty: 1, unit: 'Set', category: 'Materials' },
+        { id: 'i-p3-'+Date.now(), name: `Plumbing & System Pipe Connections Run Upgrade`, cost: 40.00, qty: 1, unit: 'Job', category: 'Materials' }
+      );
+      renderBuilderWorkspaceTable();
+      triggerAutosave();
+    }
+
+    function injectBuilderItems() {
+      const bricks = parseInt(document.getElementById('build-bricks-out').innerText) || 0;
+      const cement = parseInt(document.getElementById('build-mortar-out').innerText) || 0;
+      const len = parseFloat(document.getElementById('build-len').value) || 0;
+      const hei = parseFloat(document.getElementById('build-hei').value) || 0;
+      const area = len * hei;
+
+      quoteItems.push(
+        { id: 'i-b1-'+Date.now(), name: `Sized Quality Facing Bricks - Estimated for (${area.toFixed(1)} Sqm Surface Area)`, cost: 0.80, qty: bricks, unit: 'Brick', category: 'Materials' },
+        { id: 'i-b2-'+Date.now(), name: `Standard Setting Hydraulic Mortar Base Cement (25kg)`, cost: 8.50, qty: cement, unit: 'Bag', category: 'Materials' },
+        { id: 'i-b3-'+Date.now(), name: `Specialist Bricklaying Crew Labor Deployment`, cost: 55.00, qty: Math.ceil(area * 1.5), unit: 'Hour', category: 'Labor' }
+      );
+      renderBuilderWorkspaceTable();
+      triggerAutosave();
+    }
+
+    function injectLandItems() {
+      const area = document.getElementById('land-area').value;
+      const mot = Math.max(1, Math.ceil(parseFloat(document.getElementById('land-mot-out').innerText)));
+      const sand = parseInt(document.getElementById('land-sand-out').innerText);
+      const cost = parseFloat(document.getElementById('land-cost').value) || 0;
+
+      quoteItems.push(
+        { id: 'i-l1-'+Date.now(), name: `MOT Type 1 Compaction Aggregate Subbase Bulk Materials`, cost: 72.00, qty: mot, unit: 'Bulk Bag', category: 'Materials' },
+        { id: 'i-l2-'+Date.now(), name: `Screed Bedding Sharp Sand Materials`, cost: 5.50, qty: sand, unit: 'Bag', category: 'Materials' },
+        { id: 'i-l3-'+Date.now(), name: `Premium Slabs Paving Coverage - Spec Area Area: (${area} Sqm)`, cost: cost, qty: parseFloat(area), unit: 'Sqm', category: 'Materials' }
+      );
+      renderBuilderWorkspaceTable();
+      triggerAutosave();
+    }
+
+    function injectHeatDomItems() {
+      const txt = document.getElementById('heat-dom-reco').innerText;
+      quoteItems.push(
+        { id: 'i-hd1-'+Date.now(), name: `Sized Gas Boilers Swap Package (Spec: ${txt})`, cost: 950.00, qty: 1, unit: 'Each', category: 'Materials' },
+        { id: 'i-hd2-'+Date.now(), name: `Magnetic Protection Filtration Pack (Core)`, cost: 95.00, qty: 1, unit: 'Each', category: 'Materials' },
+        { id: 'i-hd3-'+Date.now(), name: `Safe Installation Labor & Gas CP12 Handover Protocol`, cost: 60.00, qty: 8, unit: 'Hour', category: 'Labor' }
+      );
+      renderBuilderWorkspaceTable();
+      triggerAutosave();
+    }
+
+    function injectHeatCommItems() {
+      const kw = document.getElementById('heat-comm-kw').value;
+      const vent = document.getElementById('heat-comm-vent').innerText;
+      quoteItems.push(
+        { id: 'i-hc1-'+Date.now(), name: `Commercial Plant Room Sized Gas Boiler Input (${kw} kW System)`, cost: 3600.00, qty: 1, unit: 'Each', category: 'Materials' },
+        { id: 'i-hc2-'+Date.now(), name: `Dedicated Gas Safety Interlock Controller & Auto Isolation Valve`, cost: 870.00, qty: 1, unit: 'Set', category: 'Materials' },
+        { id: 'i-hc3-'+Date.now(), name: `Plant Room Ventilation Air Grilles (${vent} Net Free Area)`, cost: 140.00, qty: 1, unit: 'Each', category: 'Materials' },
+        { id: 'i-hc4-'+Date.now(), name: `Commercial Rigging, Testing and Soundness Structural Labor Fee`, cost: 85.00, qty: 16, unit: 'Hour', category: 'Labor' }
+      );
+      renderBuilderWorkspaceTable();
+      triggerAutosave();
+    }
+
+    // Dynamic Invoice Arithmetic
+    function calculateQuoteTotals() {
+      const subtotal = quoteItems.reduce((acc, x) => acc + (x.cost * x.qty), 0);
+      const discount = parseFloat(document.getElementById('builder-discount').value) || 0;
+      const taxable = Math.max(0, subtotal - discount);
+      const vatAmount = taxable * (vatRate / 100);
+      const grand = taxable + vatAmount;
+
+      // Update Main Display Summary Card
+      document.getElementById('summary-subtotal').innerText = '£' + subtotal.toFixed(2);
+      const discRow = document.getElementById('summary-discount-row');
+      if(discount > 0) {
+        discRow.classList.remove('hidden');
+        document.getElementById('summary-discount').innerText = '-£' + discount.toFixed(2);
+      } else {
+        discRow.classList.add('hidden');
+      }
+      document.getElementById('summary-taxable').innerText = '£' + taxable.toFixed(2);
+      document.getElementById('summary-vat-rate').innerText = vatRate;
+      document.getElementById('summary-vat-amount').innerText = '£' + vatAmount.toFixed(2);
+      document.getElementById('summary-grand-total').innerText = '£' + grand.toFixed(2);
+
+      // Update Dynamic Preview PDF Document Node Elements
+      document.getElementById('pdf-subtotal').innerText = '£' + subtotal.toFixed(2);
+      const pdfDiscRow = document.getElementById('pdf-discount-row');
+      if(discount > 0) {
+        pdfDiscRow.classList.remove('hidden');
+        document.getElementById('pdf-discount').innerText = '-£' + discount.toFixed(2);
+      } else {
+        pdfDiscRow.classList.add('hidden');
+      }
+      document.getElementById('pdf-vat-rate').innerText = vatRate;
+      document.getElementById('pdf-vat-amount').innerText = '£' + vatAmount.toFixed(2);
+      document.getElementById('pdf-grand-total').innerText = '£' + grand.toFixed(2);
+      
+      updatePDFPreviewItemsTable();
+    }
+
+    function setVatRate(rate) {
+      vatRate = rate;
+      document.querySelectorAll('.vat-btn').forEach(b => b.className = "vat-btn flex-1 bg-slate-50 border border-slate-200 hover:bg-slate-100 font-bold py-2 px-3 rounded-lg text-sm transition-all");
+      const targetBtn = document.getElementById(`vat-${rate}`);
+      if (targetBtn) {
+        targetBtn.className = "vat-btn flex-1 bg-amber-500 border-amber-600 text-slate-950 font-bold py-2 px-3 rounded-lg text-sm transition-all shadow-sm";
+      }
+      calculateQuoteTotals();
+    }
+
+    // Master Workspace Builder matrix layout renderer
+    function renderBuilderWorkspaceTable() {
+      const tbody = document.getElementById('builder-items-tbody');
+      tbody.innerHTML = '';
+
+      if(quoteItems.length === 0) {
+        tbody.innerHTML = `<tr><td colSpan="7" class="px-6 py-12 text-center text-slate-400 font-medium">
+          <i data-lucide="sliders" class="mx-auto text-slate-300 mb-2 w-8 h-8"></i> Estimate workspace matrix is empty.
+        </td></tr>`;
+        lucide.createIcons();
+        calculateQuoteTotals();
+        return;
+      }
+
+      quoteItems.forEach(item => {
+        const tr = document.createElement('tr');
+        tr.className = "hover:bg-slate-50/80 transition-colors group";
+        const catBadgeClass = item.category === 'Labor' ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-800';
+        
+        tr.innerHTML = `
+          <!-- Component name editable inline -->
+          <td class="px-6 py-4 font-bold text-slate-800 cursor-pointer hover:bg-slate-100 rounded transition-colors" 
+              ondoubleclick="makeWorkspaceCellEditable(this, '${item.id}', 'name')">
+            <span class="flex items-center gap-1.5 justify-between">
+              <span>${item.name}</span>
+              <i data-lucide="edit-2" class="w-3 h-3 text-slate-400 opacity-0 group-hover:opacity-100 transition-opacity shrink-0"></i>
+            </span>
+          </td>
+          <!-- Category list editable inline -->
+          <td class="px-6 py-4 cursor-pointer hover:bg-slate-100 rounded transition-colors" 
+              ondoubleclick="makeWorkspaceCellEditable(this, '${item.id}', 'category')">
+            <span class="inline-flex items-center gap-1.5 justify-between w-full">
+              <span class="inline-block text-[10px] uppercase font-black px-2 py-0.5 rounded ${catBadgeClass}">${item.category}</span>
+              <i data-lucide="edit-2" class="w-3 h-3 text-slate-400 opacity-0 group-hover:opacity-100 transition-opacity shrink-0"></i>
+            </span>
+          </td>
+          <!-- Base cost editable inline -->
+          <td class="px-6 py-4 font-mono font-semibold cursor-pointer hover:bg-slate-100 rounded transition-colors" 
+              ondoubleclick="makeWorkspaceCellEditable(this, '${item.id}', 'cost')">
+            <span class="flex items-center gap-1.5 justify-between">
+              <span>£${item.cost.toFixed(2)}</span>
+              <i data-lucide="edit-2" class="w-3 h-3 text-slate-400 opacity-0 group-hover:opacity-100 transition-opacity shrink-0"></i>
+            </span>
+          </td>
+          <!-- Qty editable inline -->
+          <td class="px-6 py-4 text-center font-bold font-mono cursor-pointer hover:bg-slate-100 rounded transition-colors"
+              ondoubleclick="makeWorkspaceCellEditable(this, '${item.id}', 'qty')">
+            <span class="flex items-center gap-1.5 justify-center">
+              <span>${item.qty}</span>
+              <i data-lucide="edit-2" class="w-3 h-3 text-slate-400 opacity-0 group-hover:opacity-100 transition-opacity shrink-0"></i>
+            </span>
+          </td>
+          <!-- Unit editable inline -->
+          <td class="px-6 py-4 text-slate-400 text-xs font-semibold uppercase cursor-pointer hover:bg-slate-100 rounded transition-colors" 
+              ondoubleclick="makeWorkspaceCellEditable(this, '${item.id}', 'unit')">
+            <span class="flex items-center gap-1.5 justify-between">
+              <span>${item.unit}</span>
+              <i data-lucide="edit-2" class="w-3 h-3 text-slate-400 opacity-0 group-hover:opacity-100 transition-opacity shrink-0"></i>
+            </span>
+          </td>
+          <td class="px-6 py-4 text-right font-black font-mono text-slate-900">£${(item.cost * item.qty).toFixed(2)}</td>
+          <td class="px-6 py-4 text-center">
+            <button onclick="deleteLineItem('${item.id}')" class="text-slate-400 hover:text-rose-500 transition-colors p-1"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+      lucide.createIcons();
+      calculateQuoteTotals();
+    }
+
+    // Workspace Direct Interactive Cell Editor
+    function makeWorkspaceCellEditable(cell, itemId, field) {
+      const item = quoteItems.find(x => x.id === itemId);
+      if(!item) return;
+
+      const originalValue = item[field];
+      let input;
+
+      if(field === 'category') {
+        input = document.createElement('select');
+        input.className = "bg-white border border-amber-500 rounded p-1 font-bold text-xs w-full focus:outline-none";
+        
+        const optMat = document.createElement('option');
+        optMat.value = 'Materials';
+        optMat.innerText = 'Materials';
+        optMat.selected = originalValue === 'Materials';
+        
+        const optLab = document.createElement('option');
+        optLab.value = 'Labor';
+        optLab.innerText = 'Labor';
+        optLab.selected = originalValue === 'Labor';
+        
+        input.appendChild(optMat);
+        input.appendChild(optLab);
+      } else {
+        input = document.createElement('input');
+        input.type = (field === 'cost' || field === 'qty') ? 'number' : 'text';
+        if(field === 'cost') input.step = '0.01';
+        input.value = originalValue;
+        input.className = "bg-white border border-amber-500 p-1 rounded font-bold text-xs w-full focus:outline-none";
+      }
+
+      const saveEditFn = () => {
+        let val;
+        if(field === 'cost' || field === 'qty') {
+          val = parseFloat(input.value) || 0;
+        } else {
+          val = input.value.trim();
+        }
+        
+        item[field] = val;
+        renderBuilderWorkspaceTable();
+        triggerAutosave();
+      };
+
+      input.onblur = saveEditFn;
+      input.onkeydown = (e) => {
+        if(e.key === 'Enter') saveEditFn();
+      };
+
+      cell.innerHTML = '';
+      cell.appendChild(input);
+      input.focus();
+    }
+
+    function updatePDFPreviewItemsTable() {
+      const tbody = document.getElementById('pdf-items-tbody');
+      tbody.innerHTML = '';
+      if(quoteItems.length === 0) {
+        tbody.innerHTML = `<tr><td colSpan="5" class="py-6 text-center text-slate-400 font-bold">No products or labor elements listed.</td></tr>`;
+        return;
+      }
+      quoteItems.forEach(item => {
+        const tr = document.createElement('tr');
+        tr.className = "text-slate-800";
+        tr.innerHTML = `
+          <td class="py-3 pr-2"><span class="font-black block">${item.name}</span></td>
+          <td class="py-3"><span class="text-[10px] uppercase font-bold text-slate-400">${item.category}</span></td>
+          <td class="py-3 text-right font-semibold font-mono">£${item.cost.toFixed(2)}</td>
+          <td class="py-3 text-center font-bold font-mono">${item.qty} ${item.unit}</td>
+          <td class="py-3 text-right font-black font-mono">£${(item.cost * item.qty).toFixed(2)}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function updatePDFPreview() {
+      document.getElementById('pdf-quote-title').innerText = document.getElementById('builder-quote-title').value;
+      document.getElementById('pdf-custom-notes').innerText = `"${document.getElementById('builder-notes').value}"`;
+      
+      const clientSelect = document.getElementById('builder-client-select');
+      const selectedId = clientSelect.value;
+      const client = clients.find(c => c.id === selectedId);
+
+      if(client) {
+        document.getElementById('pdf-client-name').innerText = client.name;
+        document.getElementById('pdf-client-company').innerText = client.company;
+        document.getElementById('pdf-client-address').innerText = client.address;
+        document.getElementById('pdf-client-contact').innerText = `Tel: ${client.phone} | ${client.email}`;
+      } else {
+        document.getElementById('pdf-client-name').innerText = "Standard Walk-In Customer";
+        document.getElementById('pdf-client-company').innerText = "Not Specified";
+        document.getElementById('pdf-client-address').innerText = "Street Address";
+        document.getElementById('pdf-client-contact').innerText = "";
+      }
+    }
+
+    function saveBusinessSettings() {
+      companyDetails.name = document.getElementById('settings-name').value;
+      companyDetails.owner = document.getElementById('settings-owner').value;
+      companyDetails.email = document.getElementById('settings-email').value;
+      companyDetails.phone = document.getElementById('settings-phone').value;
+      companyDetails.address = document.getElementById('settings-address').value;
+      companyDetails.vatNumber = document.getElementById('settings-vat').value;
+      companyDetails.paymentTerms = document.getElementById('settings-terms').value;
+
+      document.getElementById('header-company-name').innerText = companyDetails.name;
+      document.getElementById('footer-company-name').innerText = companyDetails.name;
+      document.getElementById('footer-owner-name').innerText = companyDetails.owner;
+
+      document.getElementById('pdf-company-name').innerText = companyDetails.name;
+      document.getElementById('pdf-company-address').innerText = companyDetails.address;
+      document.getElementById('pdf-company-owner').innerText = companyDetails.owner;
+      document.getElementById('pdf-company-email').innerText = companyDetails.email;
+      document.getElementById('pdf-company-phone').innerText = companyDetails.phone;
+      document.getElementById('pdf-company-vat').innerText = companyDetails.vatNumber;
+      document.getElementById('pdf-payment-terms').innerText = `TERMS: ${companyDetails.paymentTerms.toUpperCase()}`;
+
+      // Save setting payload cleanly directly to user doc
+      uploadPrivateState('settings', 'profile', companyDetails);
+      switchTab('builder');
+    }
+
+    function handleRegisterClient() {
+      const name = document.getElementById('client-add-name').value.trim();
+      if(!name) return;
+      const company = document.getElementById('client-add-company').value.trim() || 'Private Residential';
+      const phone = document.getElementById('client-add-phone').value.trim() || 'No Contact Number';
+      const email = document.getElementById('client-add-email').value.trim() || 'no-email@example.com';
+      const address = document.getElementById('client-add-address').value.trim() || 'Unknown Address';
+
+      const newClient = { id: 'c-' + Date.now(), name, company, phone, email, address };
+      clients.push(newClient);
+
+      document.getElementById('client-add-name').value = '';
+      document.getElementById('client-add-company').value = '';
+      document.getElementById('client-add-phone').value = '';
+      document.getElementById('client-add-email').value = '';
+      document.getElementById('client-add-address').value = '';
+
+      renderClientsLedger();
+      repopulateBuilderClientSelect(newClient.id);
+      uploadPrivateState('clients', 'list', { list: clients });
+      switchTab('builder');
+    }
+
+    function renderClientsLedger() {
+      const container = document.getElementById('clients-ledger-container');
+      container.innerHTML = '';
+      
+      document.getElementById('stat-clients-count').innerText = `${clients.length} Registered`;
+
+      if(clients.length === 0) {
+        container.innerHTML = `<div class="p-8 text-center text-slate-400 font-medium">No registered client accounts. Fill out the form above to start building.</div>`;
+        return;
+      }
+
+      clients.forEach(c => {
+        const row = document.createElement('div');
+        row.className = "p-5 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 hover:bg-slate-50/50 transition-all";
+        row.innerHTML = `
+          <div>
+            <strong class="text-base font-black text-slate-800">${c.name}</strong>
+            <div class="text-xs text-slate-500 font-bold uppercase tracking-wider mt-0.5">${c.company}</div>
+            <p class="text-xs text-slate-400 mt-2">${c.address}</p>
+          </div>
+          <div class="text-right text-xs space-y-1">
+            <div>Tel: <strong class="text-slate-800 font-bold">${c.phone}</strong></div>
+            <div>Email: <strong class="text-slate-800 font-bold">${c.email}</strong></div>
+            <button onclick="startEstimateWithClient('${c.id}')" class="mt-2 text-amber-500 hover:text-amber-600 font-black tracking-wider uppercase text-[10px] flex items-center gap-1">
+              <i data-lucide="file-check" class="w-3.5 h-3.5"></i> Start Estimate with client
+            </button>
+          </div>
+        `;
+        container.appendChild(row);
+      });
+      lucide.createIcons();
+    }
+
+    function repopulateBuilderClientSelect(selectedId = '') {
+      const select = document.getElementById('builder-client-select');
+      select.innerHTML = '';
+      if(clients.length === 0) {
+        select.innerHTML = `<option value="">-- No clients registered yet --</option>`;
+        return;
+      }
+      clients.forEach(c => {
+        const opt = document.createElement('option');
+        opt.value = c.id;
+        opt.innerText = `${c.name} (${c.company})`;
+        if(c.id === selectedId) opt.selected = true;
+        select.appendChild(opt);
+      });
+      updatePDFPreview();
+    }
+
+    function startEstimateWithClient(clientId) {
+      repopulateBuilderClientSelect(clientId);
+      switchTab('builder');
+    }
+
+    // Dynamic Price-Book configuration
+    function renderCatalogTable() {
+      const industry = document.getElementById('catalog-industry-select').value;
+      const tbody = document.getElementById('catalog-table-tbody');
+      tbody.innerHTML = '';
+
+      const items = catalogs[industry] || [];
+      items.forEach(item => {
+        const tr = document.createElement('tr');
+        tr.className = "hover:bg-slate-50/80 transition-colors";
+        tr.innerHTML = `
+          <td class="px-6 py-4 font-bold text-slate-800" ondoubleclick="makeCellEditable(this, '${industry}', '${item.id}', 'name')">${item.name}</td>
+          <td class="px-6 py-4 uppercase text-[10px] font-extrabold tracking-wider text-slate-400">${industry.replace('_',' ')}</td>
+          <td class="px-6 py-4 font-mono font-bold text-emerald-600 cursor-pointer" ondoubleclick="makeCellEditable(this, '${industry}', '${item.id}', 'cost')">£${item.cost.toFixed(2)}</td>
+          <td class="px-6 py-4 font-bold text-xs uppercase text-slate-500" ondoubleclick="makeCellEditable(this, '${industry}', '${item.id}', 'unit')">${item.unit}</td>
+          <td class="px-6 py-4">
+            <span class="inline-block text-[10px] uppercase font-black px-2 py-0.5 rounded ${item.category === 'Labor' ? 'bg-amber-100 text-amber-800':'bg-slate-100 text-slate-800'}">${item.category}</span>
+          </td>
+          <td class="px-6 py-4 text-center">
+            <button onclick="deleteCatalogItem('${industry}','${item.id}')" class="text-slate-400 hover:text-rose-500 transition-colors p-1"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+      lucide.createIcons();
+    }
+
+    function makeCellEditable(cell, industry, id, field) {
+      const originalValue = cell.innerText.replace('£', '');
+      const input = document.createElement('input');
+      input.type = field === 'cost' ? 'number' : 'text';
+      if(field === 'cost') input.step = '0.01';
+      input.value = originalValue;
+      input.className = "bg-white border border-amber-500 p-1 rounded font-bold text-sm w-full focus:outline-none";
+      
+      const saveFn = () => {
+        const newVal = field === 'cost' ? parseFloat(input.value) || 0 : input.value.trim();
+        const catalogList = catalogs[industry] || [];
+        const item = catalogList.find(x => x.id === id);
+        if(item) item[field] = newVal;
+        renderCatalogTable();
+        updateCatalogChips();
+        uploadPrivateState('catalogs', 'master', { data: catalogs });
+      };
+
+      input.onblur = saveFn;
+      input.onkeydown = (e) => { if(e.key === 'Enter') saveFn(); };
+      cell.innerHTML = '';
+      cell.appendChild(input);
+      input.focus();
+    }
+
+    function handleCatalogAdd() {
+      const industry = document.getElementById('catalog-industry-select').value;
+      const name = document.getElementById('cat-add-name').value.trim();
+      if(!name) return;
+      const cost = parseFloat(document.getElementById('cat-add-cost').value) || 0;
+      const meta = document.getElementById('cat-add-meta').value.split('|');
+
+      catalogs[industry].push({
+        id: 'custom-cat-' + Date.now(),
+        name,
+        cost,
+        category: meta[0],
+        unit: meta[1] || 'Each'
+      });
+
+      document.getElementById('cat-add-name').value = '';
+      document.getElementById('cat-add-cost').value = '';
+      renderCatalogTable();
+      updateCatalogChips();
+      uploadPrivateState('catalogs', 'master', { data: catalogs });
+    }
+
+    function deleteCatalogItem(industry, id) {
+      catalogs[industry] = catalogs[industry].filter(x => x.id !== id);
+      renderCatalogTable();
+      updateCatalogChips();
+      uploadPrivateState('catalogs', 'master', { data: catalogs });
+    }
+
+    function handleSaveDraftQuote() {
+      if(quoteItems.length === 0) return;
+      
+      const subtotal = quoteItems.reduce((acc, x) => acc + (x.cost * x.qty), 0);
+      const discount = parseFloat(document.getElementById('builder-discount').value) || 0;
+      const taxable = Math.max(0, subtotal - discount);
+      const vatAmount = taxable * (vatRate / 100);
+      const grand = taxable + vatAmount;
+
+      const ind = document.getElementById('builder-industry').value;
+      const clientSelect = document.getElementById('builder-client-select');
+      const clientName = clientSelect.options[clientSelect.selectedIndex]?.text.split(' (')[0] || 'Standard Walk-In Customer';
+
+      savedQuotes.unshift({
+        id: 'Q-' + Math.floor(1000 + Math.random() * 9000),
+        client: clientName,
+        title: document.getElementById('builder-quote-title').value,
+        total: grand,
+        status: 'Pending',
+        industry: ind,
+        date: new Date().toISOString().split('T')[0]
+      });
+
+      updateDashboardStats();
+      renderDashboardTable();
+      uploadPrivateState('savedQuotes', 'list', { list: savedQuotes });
+      switchTab('dashboard');
+    }
+
+    function updateDashboardStats() {
+      const totalVal = savedQuotes.reduce((acc, q) => acc + q.total, 0);
+      const approvedVal = savedQuotes.filter(q => q.status === 'Approved').reduce((acc, q) => acc + q.total, 0);
+      const pendingQuotes = savedQuotes.filter(q => q.status === 'Pending');
+      const pendingVal = pendingQuotes.reduce((acc, q) => acc + q.total, 0);
+
+      document.getElementById('stat-total-val').innerText = '£' + totalVal.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+      document.getElementById('stat-total-count').innerText = `${savedQuotes.length} Total quotes recorded`;
+      document.getElementById('stat-approved-val').innerText = '£' + approvedVal.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+      document.getElementById('stat-pending-val').innerText = '£' + pendingVal.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+      document.getElementById('stat-pending-count').innerText = `${pendingQuotes.length} Pending customer signoff`;
+    }
+
+    function renderDashboardTable() {
+      const tbody = document.getElementById('quotes-log-tbody');
+      tbody.innerHTML = '';
+
+      if(savedQuotes.length === 0) {
+        tbody.innerHTML = `<tr><td colSpan="7" class="px-6 py-8 text-center text-slate-400 font-medium">No estimates generated yet. Head over to the Quote Workspace to create your first trade quote!</td></tr>`;
+        return;
+      }
+
+      savedQuotes.forEach(q => {
+        const tr = document.createElement('tr');
+        tr.className = "hover:bg-slate-50/80 transition-colors";
+        tr.innerHTML = `
+          <td class="px-6 py-4 font-black text-amber-500">${q.id}</td>
+          <td class="px-6 py-4 font-bold text-slate-700">${q.client}</td>
+          <td class="px-6 py-4 font-medium">${q.title}</td>
+          <td class="px-6 py-4 uppercase text-[11px] font-extrabold tracking-wider text-slate-500">${q.industry.replace('_',' ')}</td>
+          <td class="px-6 py-4 text-slate-400">${q.date}</td>
+          <td class="px-6 py-4 font-black">£${q.total.toFixed(2)}</td>
+          <td class="px-6 py-4">
+            <span class="inline-block text-[10px] uppercase font-black px-2 py-1 rounded-md bg-amber-100 text-amber-800">${q.status}</span>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // High fidelity PDF export core
+    function handleDownloadPDF() {
+      const element = document.getElementById('formal-pdf-content');
+      const clientSelect = document.getElementById('builder-client-select');
+      const clientName = clientSelect.options[clientSelect.selectedIndex]?.text.split(' (')[0] || 'Customer';
+      const title = document.getElementById('builder-quote-title').value;
+
+      const opt = {
+        margin: [10, 10, 10, 10],
+        filename: `Quote_${clientName.replace(/\s+/g, '_')}_${title.replace(/\s+/g, '_')}.pdf`,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+      };
+      html2pdf().from(element).set(opt).save();
+    }
+
+    // --- INTEGRATED AUTOSAVE CONTROLLER AND SYNC FEEDBACK WIDGET ---
+    let autosaveTimeout;
+
+    function triggerAutosave() {
+      updateSyncBadgeStatus('saving');
+      clearTimeout(autosaveTimeout);
+      autosaveTimeout = setTimeout(() => {
+        const activeWorkspaceState = {
+          quoteItems,
+          quoteTitle: document.getElementById('builder-quote-title').value,
+          selectedIndustry: document.getElementById('builder-industry').value,
+          vatRate,
+          discountAmount: parseFloat(document.getElementById('builder-discount').value) || 0,
+          customNotes: document.getElementById('builder-notes').value
+        };
+        uploadPrivateState('activeWorkspace', 'state', activeWorkspaceState);
+      }, 1000); // 1-second debounce window
+    }
+
+    // Direct document upload with compliance path construction (RULE 1)
+    async function uploadPrivateState(collectionName, docId, data) {
+      if (!window.db || !window.auth || !window.auth.currentUser) return;
+      try {
+        const userId = window.auth.currentUser.uid;
+        const docRef = window.doc(window.db, 'artifacts', window.appId, 'users', userId, collectionName, docId);
+        await window.setDoc(docRef, data);
+        updateSyncBadgeStatus('saved');
+      } catch (e) {
+        console.error("Autosave Failure:", e);
+        updateSyncBadgeStatus('error');
+      }
+    }
+
+    // Dynamic badge updates for live database mutations
+    function updateSyncBadgeStatus(status) {
+      const dot = document.getElementById('sync-status-dot');
+      const txt = document.getElementById('sync-status-text');
+      if(!dot || !txt) return;
+
+      if (status === 'connecting') {
+        dot.className = "w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse";
+        txt.innerText = "Connecting to Cloud...";
+      } else if (status === 'connected') {
+        dot.className = "w-2.5 h-2.5 rounded-full bg-emerald-500";
+        txt.innerText = "Cloud Sync Online";
+      } else if (status === 'saving') {
+        dot.className = "w-2.5 h-2.5 rounded-full bg-blue-500 animate-pulse";
+        txt.innerText = "Saving changes...";
+      } else if (status === 'saved') {
+        dot.className = "w-2.5 h-2.5 rounded-full bg-emerald-500";
+        txt.innerText = "All Changes Saved";
+      } else if (status === 'error') {
+        dot.className = "w-2.5 h-2.5 rounded-full bg-rose-500";
+        txt.innerText = "Sync Connection Error";
+      } else {
+        dot.className = "w-2.5 h-2.5 rounded-full bg-slate-500";
+        txt.innerText = "Offline Sandbox";
+      }
+    }
+
+    // Emulated offline polish routine (No external network API dependencies)
+    async function handlePolishNotes() {
+      const btn = document.getElementById('btn-polish-notes');
+      btn.disabled = true;
+      btn.innerText = "Formatting...";
+
+      await new Promise(r => setTimeout(r, 1200));
+
+      const notesEl = document.getElementById('builder-notes');
+      notesEl.value = `PRO-GRADE SCOPE ARCHITECTURE:\n• Provision of comprehensive installation services configured under compliance with British Standard codes.\n• Procurement of premium tier components and high-integrity construction metrics.\n• Execution by certified, fully-insured trade engineers including comprehensive post-task testing, verification and structural debris clearances.`;
+      
+      updatePDFPreview();
+      triggerAutosave();
+      
+      btn.disabled = false;
+      btn.innerHTML = `<i data-lucide="sparkles" class="w-2.5 h-2.5"></i> Polish with Gemini`;
+      lucide.createIcons();
+    }
+
+    window.updateSyncBadgeStatus = updateSyncBadgeStatus;
+  </script>
 </body>
-
 </html>
